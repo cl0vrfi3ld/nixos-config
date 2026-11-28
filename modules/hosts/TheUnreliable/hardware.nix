@@ -119,15 +119,16 @@
       hardware.enableRedistributableFirmware = true;
 
       # Device tweaks
+      # Disable eDP Panel Replay (0x400) alongside nixos-hardware's PSR disable
+      # (0x10 -> 0x410): on Linux 7.3+ (DMUB 0x08006500, amdgpu_dm_ism), live
+      # 60Hz -> 165Hz switches stall dmub_replay_enable for up to 500ms on dc_lock.
+      hardware.amdgpu.dcDebugMask.disableReplay = true;
       boot.kernelParams = [
         "amd_pstate=active"
         "amdgpu.abmlevel=3"
         "usbcore.autosuspend=1"
         "pcie_aspm=force"
         "pcie_aspm.policy=powersupersave"
-        # Override nixos-hardware's PSR disable (framework/16-inch/common/amd.nix).
-        # It works around drm/amd#3647, fixed well before 7.1. Last occurrence wins.
-        "amdgpu.dcdebugmask=0x0"
       ];
 
       # Declarative runtime power management for PCIe and NVMe
