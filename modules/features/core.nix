@@ -78,6 +78,7 @@
           micro
           unzip
           wget
+          jq
         ];
 
         home-manager.users = self.lib.applyDesktopHome config (_: {
