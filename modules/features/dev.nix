@@ -42,7 +42,6 @@
               # Tools
               android-tools
               cachix
-              direnv
               distrobox
               nixd
               nixfmt
@@ -86,6 +85,11 @@
             programs.vscodium = {
               enable = true;
               package = pkgs.vscodium-fhs;
+            };
+
+            programs.direnv = {
+              enable = true;
+              nix-direnv.enable = true;
             };
           });
         };
