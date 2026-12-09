@@ -91,6 +91,9 @@
             # Vesktop/Vencord
             programs.vesktop.enable = true;
             programs.vesktop = {
+              # Vesktop rewrites settings.json itself, replacing HM's symlink;
+              # merge declared keys into the writable file instead.
+              mutableSettings = true;
               settings = {
                 arRPC = true;
                 checkUpdates = false;
