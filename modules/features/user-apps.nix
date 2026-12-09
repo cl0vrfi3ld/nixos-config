@@ -25,6 +25,21 @@
             pano-scrobbler = inputs.pano-scrobbler.packages.${pkgs.stdenv.hostPlatform.system}.default;
             claude-desktop = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop;
             buzz-desktop = self.packages.${pkgs.stdenv.hostPlatform.system}.buzz-desktop;
+            # Go 1.27's cgo linker-input check rejects archives carrying LTO
+            # bitcode, and the Rust staticlib bundles std objects with .llvmbc
+            # sections. Strip them so anytype-heart links. Go regression, fixed
+            # on tip (golang/go#83126); a maintainer fix for tantivy-go is also
+            # pending in nixpkgs (autrimpo/nixpkgs@af06d49). Drop when either lands.
+            anytype = pkgs.anytype.override {
+              anytype-heart = pkgs.anytype-heart.override {
+                tantivy-go = pkgs.tantivy-go.overrideAttrs (old: {
+                  postInstall = (old.postInstall or "") + ''
+                    objcopy --remove-section=.llvmbc --remove-section=.llvmcmd \
+                      $out/lib/libtantivy_go.a
+                  '';
+                });
+              };
+            };
           in
           {
             home.packages = with pkgs; [
