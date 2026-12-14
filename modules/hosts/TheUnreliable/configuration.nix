@@ -70,6 +70,9 @@
       # syncthing
       features.syncthing.tray.enable = true;
 
+      # VR
+      features.gaming.vr.enable = true;
+
       # SSH host configurations
       features.ssh.hosts = {
         "clovergit" = {
