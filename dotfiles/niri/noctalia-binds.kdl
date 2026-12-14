@@ -9,7 +9,7 @@ binds {
     Super+Slash hotkey-overlay-title="Open Control Center" { spawn "@noctalia@" "msg" "panel-toggle" "control-center"; }
     Mod+Y hotkey-overlay-title="Browse Wallpapers" { spawn "@noctalia@" "msg" "panel-toggle" "wallpaper"; }
     Mod+T hotkey-overlay-title="Open Terminal" { spawn "@ghostty@"; }
-    Mod+H hotkey-overlay-title="Hermes" { spawn "@hermes@"; }
+    Mod+H hotkey-overlay-title="Open Hermes Agent" { spawn "@hermes@"; }
     Mod+B hotkey-overlay-title="Open Browser" { spawn "@zen@"; }
 
     // ── Session & Power ──────────────────────────────────────────────
