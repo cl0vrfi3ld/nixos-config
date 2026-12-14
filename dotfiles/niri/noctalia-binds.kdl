@@ -10,6 +10,7 @@ binds {
     Mod+Y hotkey-overlay-title="Browse Wallpapers" { spawn "@noctalia@" "msg" "panel-toggle" "wallpaper"; }
     Mod+T hotkey-overlay-title="Open Terminal" { spawn "@ghostty@"; }
     Mod+H hotkey-overlay-title="Hermes" { spawn "@hermes@"; }
+    Mod+B hotkey-overlay-title="Open Browser" { spawn "@zen@"; }
 
     // ── Session & Power ──────────────────────────────────────────────
     Super+X hotkey-overlay-title="Power Menu: Toggle" { spawn "@noctalia@" "msg" "panel-toggle" "session"; }

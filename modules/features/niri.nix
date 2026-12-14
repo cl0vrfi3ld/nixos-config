@@ -99,11 +99,34 @@
                   fi
                 '';
               };
+              # Focus the Zen Browser window if one exists, otherwise launch it.
+              # zen-twilight is spawned by name from PATH: the Home Manager module
+              # wraps it (this perSystem package can't see HM config), and
+              # niri-session starts from a login shell so per-user bin is on PATH.
+              # The running window reports app_id "zen-twilight".
+              zenFocus = pkgs.writeShellApplication {
+                name = "zen-focus-or-launch";
+                runtimeInputs = [
+                  pkgs.niri
+                  pkgs.jq
+                ];
+                text = ''
+                  id=$(niri msg --json windows | jq -r '
+                    first(.[] | select(.app_id == "zen-twilight") | .id) // empty
+                  ')
+                  if [ -n "$id" ]; then
+                    niri msg action focus-window --id "$id"
+                  else
+                    exec zen-twilight
+                  fi
+                '';
+              };
               noctaliaBindsKdl = toString (
                 pkgs.replaceVars ../../dotfiles/niri/noctalia-binds.kdl {
                   noctalia = lib.getExe self'.packages.myNoctalia;
                   ghostty = lib.getExe pkgs.ghostty;
                   hermes = lib.getExe hermesFocus;
+                  zen = lib.getExe zenFocus;
                 }
               );
             in
