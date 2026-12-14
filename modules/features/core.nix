@@ -59,6 +59,9 @@
           auto-optimise-store = true;
           max-jobs = "auto";
           builders-use-substitutes = true;
+          # GC during builds when free space drops below 10 GiB, until 50 GiB is free
+          min-free = 10 * 1024 * 1024 * 1024;
+          max-free = 50 * 1024 * 1024 * 1024;
         };
 
         nixpkgs.config.allowUnfree = config.features.core.allowUnfree;
