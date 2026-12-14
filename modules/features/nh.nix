@@ -16,7 +16,9 @@
       programs.nh = {
         enable = true;
         clean.enable = true;
-        clean.extraArgs = "--keep 3 --no-direnv --optimise";
+        # --keep-since also collects direnv shells untouched for 14 days;
+        # re-entering a project re-substitutes or rebuilds its shell
+        clean.extraArgs = "--keep 3 --keep-since 14d --optimise";
       };
     };
   };
