@@ -15,6 +15,7 @@
         # Dendritic Feature Modules
         self.nixosModules.core
         self.nixosModules.nh
+        self.nixosModules.cleanup
         self.nixosModules.users
         self.nixosModules.niri
         self.nixosModules.desktop-suite

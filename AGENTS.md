@@ -30,7 +30,7 @@ nix build .#flake-update                      # flake-update CLI
 sops secrets/default.yaml
 ```
 
-`nh` garbage collection is enabled and configured with `clean.extraArgs = "--keep 3 --no-direnv --optimise"`.
+`nh` garbage collection runs weekly with `clean.extraArgs = "--keep 3 --keep-since 14d --optimise"`, which also collects direnv dev shells untouched for 14 days. `nix.settings.min-free`/`max-free` (10/50 GiB, in `core.nix`) make Nix GC mid-build when the disk runs low. A daily user timer in `cleanup.nix` purges trash items older than 30 days.
 
 ### Fish Shell Abbreviations
 
@@ -95,6 +95,7 @@ modules/
     ├── bitwarden.nix         # Bitwarden desktop & electron overrides
     ├── boot.nix              # Lanzaboote Secure Boot & Plymouth theme
     ├── browser.nix           # Zen Browser twilight module
+    ├── cleanup.nix           # User housekeeping: daily trash-empty timer (30-day retention)
     ├── compat.nix            # AppImage & nix-ld binaries compatibility
     ├── core.nix              # Locale, timezone, nix settings & base utils
     ├── desktop-suite.nix     # Core desktop utilities, KDE apps & fonts
