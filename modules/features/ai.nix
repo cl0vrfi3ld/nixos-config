@@ -15,8 +15,15 @@
     let
       cfg = config.features.ai;
 
+      # zstd-sys finds libzstd via pkg-config, and nixpkgs stopped propagating zstd.pc
+      # through pipewire's dev output, so upstream's buildInputs come up short.
+      # Drop once trycua/cua#9188 (adds zstd upstream) merges and the lock picks it up.
+      cuaDriverBase =
+        inputs.cua.packages.${pkgs.stdenv.hostPlatform.system}.cua-driver.overrideAttrs
+          (old: {
+            buildInputs = old.buildInputs ++ [ pkgs.zstd ];
+          });
       # cua-driver shells out to these at runtime; upstream's package doesn't reference them
-      cuaDriverBase = inputs.cua.packages.${pkgs.stdenv.hostPlatform.system}.cua-driver;
       cuaDriver = pkgs.symlinkJoin {
         name = "cua-driver-compat-wrapped-${cuaDriverBase.version}";
         paths = [ cuaDriverBase ];
