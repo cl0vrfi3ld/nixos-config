@@ -70,6 +70,7 @@
 
       # Framework specific stuff
       hardware.framework.enableKmod = true;
+      hardware.inputmodule.enable = true;
 
       # Graphics configuration
       hardware.graphics.enable = true;
