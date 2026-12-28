@@ -36,6 +36,7 @@
             "adbusers"
             "greeter"
             "uinput"
+            "gamemode"
             "dialout"
             "plugdev"
           ];
