@@ -79,7 +79,9 @@
           enable = true;
           remotePlay.openFirewall = true;
           platformOptimizations.enable = true;
-          extraCompatPackages = cfg.extraCompatPackages;
+          # Proton-RTSP fixes VRChat's video players. It only supports VRChat, so it
+          # stays out of `cfg.extraCompatPackages`, which Heroic also uses.
+          extraCompatPackages = cfg.extraCompatPackages ++ lib.optional cfg.vr.enable pkgs.proton-rtsp-bin;
         };
         hardware.steam-hardware.enable = true;
         programs.gamescope.enable = true;
