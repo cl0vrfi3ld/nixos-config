@@ -28,10 +28,21 @@
           description = "Extra Steam compatibility tools, also injected into Heroic's Proton packages.";
         };
 
-        vr.enable = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Enable VR support via ALVR.";
+        vr = {
+          enable = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "Enable VR streaming to a standalone headset.";
+          };
+
+          runtime = lib.mkOption {
+            type = lib.types.enum [
+              "wivrn"
+              "alvr"
+            ];
+            default = "wivrn";
+            description = "VR streaming runtime. `alvr` (via SteamVR) is deprecated in favour of `wivrn`.";
+          };
         };
 
         streaming.enable = lib.mkOption {
@@ -72,10 +83,25 @@
         environment.systemPackages = [ pkgs.lact ];
 
         # VR Configuration
-        programs.alvr = lib.mkIf cfg.vr.enable {
+        services.wivrn = lib.mkIf (cfg.vr.enable && cfg.vr.runtime == "wivrn") {
+          enable = true;
+          openFirewall = true;
+          steam = {
+            # Lets games in Steam's sandbox find the WiVRn OpenXR runtime
+            importOXRRuntimes = true;
+            # Use the configured Steam, not a second stock one
+            package = config.programs.steam.package;
+          };
+        };
+
+        # Deprecated: kept as a fallback for WiVRn
+        programs.alvr = lib.mkIf (cfg.vr.enable && cfg.vr.runtime == "alvr") {
           enable = true;
           openFirewall = true;
         };
+        warnings = lib.optional (
+          cfg.vr.enable && cfg.vr.runtime == "alvr"
+        ) "features.gaming.vr.runtime = \"alvr\" is deprecated; use \"wivrn\" instead.";
 
         # Sunshine config
         services.sunshine = lib.mkIf cfg.streaming.enable {
