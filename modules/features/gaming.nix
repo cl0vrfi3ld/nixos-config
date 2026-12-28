@@ -43,6 +43,12 @@
             default = "wivrn";
             description = "VR streaming runtime. `alvr` (via SteamVR) is deprecated in favour of `wivrn`.";
           };
+
+          wayvr.enable = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "Install WayVR, an overlay for using the desktop from inside VR. Needs `vr.enable`.";
+          };
         };
 
         streaming.enable = lib.mkOption {
@@ -80,7 +86,10 @@
         programs.gamemode.enable = true;
 
         # Gaming Packages
-        environment.systemPackages = [ pkgs.lact ];
+        environment.systemPackages = [
+          pkgs.lact
+        ]
+        ++ lib.optional (cfg.vr.enable && cfg.vr.wayvr.enable) pkgs.wayvr;
 
         # VR Configuration
         services.wivrn = lib.mkIf (cfg.vr.enable && cfg.vr.runtime == "wivrn") {
