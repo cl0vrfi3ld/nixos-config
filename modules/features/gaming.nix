@@ -14,6 +14,31 @@
     }:
     let
       cfg = config.features.gaming;
+
+      # Pins a VR package's programs to `vr.gpu`. Each program is wrapped because
+      # WiVRn starts applications through systemd, which only passes on PATH.
+      onVrGpu =
+        package:
+        if cfg.vr.gpu == null then
+          package
+        else
+          pkgs.symlinkJoin {
+            inherit (package) pname version meta;
+            paths = [ package ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = ''
+              for program in $out/bin/*; do
+                wrapProgram "$program" --set MESA_VK_DEVICE_SELECT "${cfg.vr.gpu}!"
+              done
+
+              # Desktop entries can hold absolute paths to the unwrapped programs
+              for entry in $out/share/applications/*.desktop; do
+                original=$(readlink -f "$entry")
+                rm "$entry"
+                substitute "$original" "$entry" --replace-quiet "${package}/bin" "$out/bin"
+              done
+            '';
+          };
     in
     {
       imports = [
@@ -42,6 +67,17 @@
             ];
             default = "wivrn";
             description = "VR streaming runtime. `alvr` (via SteamVR) is deprecated in favour of `wivrn`.";
+          };
+
+          gpu = lib.mkOption {
+            type = lib.types.nullOr (lib.types.strMatching "[0-9a-f]{4}:[0-9a-f]{4}");
+            default = null;
+            example = "1002:7480";
+            description = ''
+              PCI `vendor:device` ID of the GPU that runs WiVRn and WayVR, or `null` for
+              the session default. Games must use the same GPU as WiVRn, so give them the
+              Steam launch option `MESA_VK_DEVICE_SELECT=<id>! %command%`.
+            '';
           };
 
           wayvr.enable = lib.mkOption {
@@ -96,11 +132,12 @@
         environment.systemPackages = [
           pkgs.lact
         ]
-        ++ lib.optional (cfg.vr.enable && cfg.vr.wayvr.enable) pkgs.wayvr;
+        ++ lib.optional (cfg.vr.enable && cfg.vr.wayvr.enable) (onVrGpu pkgs.wayvr);
 
         # VR Configuration
         services.wivrn = lib.mkIf (cfg.vr.enable && cfg.vr.runtime == "wivrn") {
           enable = true;
+          package = onVrGpu pkgs.wivrn;
           openFirewall = true;
           steam = {
             # Lets games in Steam's sandbox find the WiVRn OpenXR runtime
