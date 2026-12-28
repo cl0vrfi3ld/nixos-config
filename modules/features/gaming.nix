@@ -87,6 +87,11 @@
         programs.gamescope.enable = true;
         programs.gamemode.enable = true;
 
+        # Windows-style thread synchronisation in the kernel. Proton uses it when
+        # /dev/ntsync exists; otherwise it falls back to fsync, which crashes VRChat
+        # ("SuspendThread loop failed") on Proton builds older than 11.0-3.
+        boot.kernelModules = [ "ntsync" ];
+
         # Gaming Packages
         environment.systemPackages = [
           pkgs.lact
