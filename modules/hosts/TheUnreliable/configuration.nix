@@ -78,7 +78,10 @@
       features.gaming.vr = {
         enable = true;
         gpu = "1002:7480"; # RX 7700S; the session default is the iGPU (gpu.nix)
-        wayvr.enable = true;
+        wayvr = {
+          enable = true;
+          musicPanel.enable = true;
+        };
       };
 
       # SSH host configurations
