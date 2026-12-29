@@ -239,6 +239,7 @@
       "battery"
       "volume"
       "brightness"
+      "matrix"
       "cpu"
       "ram"
       "clipboard"
@@ -292,6 +293,7 @@
       show_label = false;
     };
     tailscale.type = "davemhammer/tailscale:status";
+    matrix.type = "cl0vr/arcdeck:matrix";
   };
 
   # v4's clipper plugin is covered by the built-in clipboard widget, and
@@ -299,5 +301,7 @@
   plugins.enabled = [
     "nightwatch75/todo"
     "davemhammer/tailscale"
+    # installed by features/arcdeck.nix
+    "cl0vr/arcdeck"
   ];
 }
