@@ -82,6 +82,7 @@
           enable = true;
           musicPanel.enable = true;
         };
+        beatsaber-modding.enable = true;
       };
 
       # SSH host configurations
