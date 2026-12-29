@@ -39,6 +39,41 @@
               done
             '';
           };
+
+      # GameMode hook that puts `vr.gpu` in its VR power profile while a game runs
+      # on WiVRn. The default profile drops clocks between frames, which can make
+      # VR stutter under load.
+      vrPowerProfile = pkgs.writeShellScript "vr-power-profile" ''
+        for card in "''${DRM_CLASS_DIR:-/sys/class/drm}"/card*/device; do
+          [ -r "$card/pp_power_profile_mode" ] || continue
+          read -r vendor < "$card/vendor"
+          read -r device < "$card/device"
+          [ "''${vendor#0x}:''${device#0x}" = "${toString cfg.vr.gpu}" ] || continue
+
+          case "$1" in
+            start)
+              # Leave flat games on the default profile. WiVRn leaves its socket
+              # file behind when it closes, so check that something is using it.
+              [[ $(< /proc/net/unix) == *"/wivrn/comp_ipc"* ]] || exit 0
+
+              # Profile numbers differ between GPUs, so look it up by name
+              modes=$(< "$card/pp_power_profile_mode")
+              if [[ $modes =~ ([0-9]+)[[:space:]]+VR([^[:alnum:]_]|$) ]]; then
+                echo manual > "$card/power_dpm_force_performance_level"
+                echo "''${BASH_REMATCH[1]}" > "$card/pp_power_profile_mode"
+              fi
+              ;;
+            end)
+              # The profile can only be changed in manual mode
+              read -r level < "$card/power_dpm_force_performance_level"
+              if [ "$level" = manual ]; then
+                echo 0 > "$card/pp_power_profile_mode"
+                echo auto > "$card/power_dpm_force_performance_level"
+              fi
+              ;;
+          esac
+        done
+      '';
     in
     {
       imports = [
@@ -122,6 +157,21 @@
         hardware.steam-hardware.enable = true;
         programs.gamescope.enable = true;
         programs.gamemode.enable = true;
+        programs.gamemode.settings.custom = lib.mkIf (cfg.vr.enable && cfg.vr.gpu != null) {
+          start = "${vrPowerProfile} start";
+          end = "${vrPowerProfile} end";
+        };
+        # Lets the hook above, which runs as the user, change the GPU's profile
+        services.udev.extraRules = lib.mkIf (cfg.vr.enable && cfg.vr.gpu != null) (
+          let
+            ids = lib.splitString ":" cfg.vr.gpu;
+            files = "$sys$devpath/device/power_dpm_force_performance_level $sys$devpath/device/pp_power_profile_mode";
+            match = ''ACTION=="add", SUBSYSTEM=="drm", KERNEL=="card[0-9]", ATTRS{vendor}=="0x${lib.head ids}", ATTRS{device}=="0x${lib.last ids}"'';
+          in
+          ''
+            ${match}, RUN+="${pkgs.coreutils}/bin/chgrp gamemode ${files}", RUN+="${pkgs.coreutils}/bin/chmod g+w ${files}"
+          ''
+        );
 
         # Windows-style thread synchronisation in the kernel. Proton uses it when
         # /dev/ntsync exists; otherwise it falls back to fsync, which crashes VRChat
