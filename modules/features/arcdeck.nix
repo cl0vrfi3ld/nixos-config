@@ -33,6 +33,20 @@
             inherit (cfg) device;
             # Turned on and put in the bar by ./noctalia/_settings.nix
             noctaliaPlugin = true;
+            # The panel can change these for now; `arcdeck reset` comes back here
+            settings = {
+              brightness = 30;
+              # Highest priority first. Ones left out are off
+              scenes = [
+                "notifications"
+                "spectrum"
+                "life"
+              ];
+              players = {
+                ignore = [ "kdeconnect" ];
+                pause_timeout = 120; # seconds
+              };
+            };
           };
         });
       };
