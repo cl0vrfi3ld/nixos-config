@@ -74,6 +74,15 @@
           esac
         done
       '';
+
+      # WayVR panel with music controls, and the script that keeps it up to date.
+      # Patched to use this Python, as WayVR and systemd may not have one on PATH.
+      wayvrMusicPanel = pkgs.runCommandLocal "wayvr-music-panel" { buildInputs = [ pkgs.python3 ]; } ''
+        cp -r --no-preserve=ownership ${../../dotfiles/wayvr/music} $out
+        chmod -R u+w $out
+        patchShebangs --host $out/watch.py
+      '';
+      useMusicPanel = cfg.vr.enable && cfg.vr.wayvr.enable && cfg.vr.wayvr.musicPanel.enable;
     in
     {
       imports = [
@@ -115,10 +124,18 @@
             '';
           };
 
-          wayvr.enable = lib.mkOption {
-            type = lib.types.bool;
-            default = false;
-            description = "Install WayVR, an overlay for using the desktop from inside VR. Needs `vr.enable`.";
+          wayvr = {
+            enable = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "Install WayVR, an overlay for using the desktop from inside VR. Needs `vr.enable`.";
+            };
+
+            musicPanel.enable = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "Add a WayVR panel with music controls and the current track. Needs `vr.wayvr.enable`.";
+            };
           };
         };
 
@@ -249,6 +266,26 @@
               extraPkgs = pkgs: [ pkgs.gamescope ] ++ cfg.extraCompatPackages;
             })
           ];
+
+          # Only the panel's own files are linked, as WayVR saves its settings beside them
+          xdg.configFile = lib.mkIf useMusicPanel {
+            "wayvr/theme/gui/music".source = wayvrMusicPanel;
+            "wayvr/conf.d/music.yaml".text = ''
+              custom_panels:
+                - "music"
+            '';
+          };
+
+          # Panels can't fetch the track by themselves, so this sends it to WayVR
+          systemd.user.services.wayvr-music = lib.mkIf useMusicPanel {
+            Unit.Description = "Track info for the WayVR music panel";
+            Service = {
+              ExecStart = "${wayvrMusicPanel}/watch.py";
+              Restart = "on-failure";
+              RestartSec = 5;
+            };
+            Install.WantedBy = [ "default.target" ];
+          };
         });
       };
     };
