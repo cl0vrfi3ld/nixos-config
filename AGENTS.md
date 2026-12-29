@@ -91,6 +91,7 @@ modules/
 │       └── flake-update.nix  # flake-update CLI (with bash/fish completions)
 └── features/                 # Modular NixOS & Home Manager features
     ├── ai.nix                # Hermes Agent service, gateway, CLI & desktop app; cua-driver MCP server (gated by features.ai)
+    ├── arcdeck.nix           # Framework 16 LED matrix daemon, `arcdeck` CLI & Noctalia plugin
     ├── battery.nix           # Dynamic refresh rate & power profile daemons
     ├── bitwarden.nix         # Bitwarden desktop & electron overrides
     ├── boot.nix              # Lanzaboote Secure Boot & Plymouth theme

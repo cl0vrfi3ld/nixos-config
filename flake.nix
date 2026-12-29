@@ -95,6 +95,12 @@
       # or the GitHub mirror: url = "github:cl0vrfi3ld/memory-buckets";
       flake = false;  # only nix/package.nix is used
     };
+    # led matrix daemon and noctalia plugin
+    arcdeck = {
+      url = "git+https://git.cl0vr.co/cl0vr/arcdeck";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+    };
 
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
@@ -146,6 +152,7 @@
           "zen-browser"
           "pano-scrobbler"
           "self-privacy"
+          "arcdeck"
         ];
         ai = [
           "hermes-agent"
