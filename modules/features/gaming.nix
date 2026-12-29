@@ -137,6 +137,12 @@
               description = "Add a WayVR panel with music controls and the current track. Needs `vr.wayvr.enable`.";
             };
           };
+
+          beatsaber-modding.enable = lib.mkOption {
+            type = lib.types.bool;
+            default = false;
+            description = "Install BSManager, a Beat Saber version and mod manager. Needs `vr.enable`.";
+          };
         };
 
         streaming.enable = lib.mkOption {
@@ -199,7 +205,9 @@
         environment.systemPackages = [
           pkgs.lact
         ]
-        ++ lib.optional (cfg.vr.enable && cfg.vr.wayvr.enable) (onVrGpu pkgs.wayvr);
+        ++ lib.optional (cfg.vr.enable && cfg.vr.wayvr.enable) (onVrGpu pkgs.wayvr)
+        # Beat Saber inherits the GPU choice when BSManager launches it
+        ++ lib.optional (cfg.vr.enable && cfg.vr.beatsaber-modding.enable) (onVrGpu pkgs.bs-manager);
 
         # VR Configuration
         services.wivrn = lib.mkIf (cfg.vr.enable && cfg.vr.runtime == "wivrn") {
