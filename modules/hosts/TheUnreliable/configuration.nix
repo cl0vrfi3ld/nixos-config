@@ -68,6 +68,9 @@
       # CUA Driver computer-use automation
       features.ai.cua-driver.enable = true;
 
+      # LED matrix, left of the keyboard
+      features.arcdeck.device = "/dev/serial/by-id/usb-Framework_Computer_Inc_LED_Matrix_Input_Module_FRAKDEBZ0100000000-if00";
+
       # syncthing
       features.syncthing.tray.enable = true;
 

@@ -20,6 +20,7 @@
         self.nixosModules.niri
         self.nixosModules.desktop-suite
         self.nixosModules.battery
+        self.nixosModules.arcdeck
         # system
         self.nixosModules.boot
         self.nixosModules.networking
