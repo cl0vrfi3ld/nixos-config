@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Refuses a push if the config is unformatted or does not evaluate.
+#
+# Enable once per clone: git config core.hooksPath .githooks
+# Skip for one push:     git push --no-verify
+#
+# This checks the commits being pushed, not the working tree, so unfinished
+# edits don't block a push and a forgotten `git add` is caught.
+set -euo pipefail
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Git passes one line per ref: <local ref> <local sha> <remote ref> <remote sha>
+while read -r local_ref sha _ _; do
+  # An all-zero sha means the remote branch is being deleted
+  [[ $sha =~ ^0+$ ]] && continue
+  # Older branches predate this hook and have a different layout
+  git cat-file -e "$sha:.githooks/pre-push" 2>/dev/null || continue
+
+  echo "pre-push: checking $local_ref (${sha:0:7})" >&2
+  tree="$tmp/$sha"
+  mkdir -p "$tree"
+  git archive "$sha" | tar -x -C "$tree"
+
+  if ! (cd "$tree" && find . -name '*.nix' -exec nixfmt --check {} +); then
+    echo "pre-push: unformatted files, run \`nix fmt\` and commit the result" >&2
+    exit 1
+  fi
+
+  # Git's hook variables would point Nix's own git calls at this repo
+  if ! (
+    unset $(git rev-parse --local-env-vars)
+    nix eval --raw "path:$tree#nixosConfigurations.TheUnreliable.config.system.build.toplevel.drvPath" >/dev/null
+  ); then
+    echo "pre-push: the config does not evaluate" >&2
+    exit 1
+  fi
+done

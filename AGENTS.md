@@ -80,6 +80,7 @@ This repository follows the **dendritic pattern** powered by `flake-parts` and `
 ```
 modules/
 ├── lib.nix                   # Flake library helpers (flake.lib)
+├── formatter.nix             # `nix fmt` (nixfmt-tree)
 ├── hosts/
 │   └── TheUnreliable/        # Host configuration for Framework 16
 │       ├── default.nix       # nixosSystem assembly & module imports
@@ -223,7 +224,8 @@ Integrated in [`modules/features/ai.nix`](file:///home/coucoucl0vr/nixos-config/
 
 ## Conventions & Best Practices
 
-- **Nix Formatting**: Follow `nixfmt` formatting style (2-space indents, trailing commas on attribute sets).
+- **Nix Formatting**: Run `nix fmt` to format every `.nix` file with `nixfmt` (set in `modules/formatter.nix`).
+- **Pre-push Hook**: `.githooks/pre-push` refuses a push if the pushed commit is unformatted or does not evaluate. Enable it once per clone with `git config core.hooksPath .githooks`.
 - **Adding Features**: Create `modules/features/<name>.nix` (or `modules/features/<name>/default.nix`) declaring `flake.nixosModules.<name>`, stage it with `git add`, and import `self.nixosModules.<name>` in [`modules/hosts/TheUnreliable/default.nix`](file:///home/coucoucl0vr/nixos-config/modules/hosts/TheUnreliable/default.nix).
 - **Adding Standalone Packages**: Create `modules/packages/<name>.nix` exporting `perSystem = { pkgs, ... }: { packages.<name> = ...; };`, and stage it with `git add`.
 - **First-time Setup / Symlinks**: [`link.sh`](file:///home/coucoucl0vr/nixos-config/link.sh) creates the `/etc/nixos` symlink pointing to `~/nixos-config` on new machines.
