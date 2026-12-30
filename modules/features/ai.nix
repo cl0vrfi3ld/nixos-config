@@ -98,8 +98,14 @@
                 };
                 # Lists replace on merge: this is the whole fallback chain, tried in order
                 fallback_providers = [
-                  { provider = "openrouter"; model = "z-ai/glm-5.3-flashx"; }
-                  { provider = "openrouter"; model = "deepseek/deepseek-v4.1-flash"; }
+                  {
+                    provider = "openrouter";
+                    model = "z-ai/glm-5.3-flashx";
+                  }
+                  {
+                    provider = "openrouter";
+                    model = "deepseek/deepseek-v4.1-flash";
+                  }
                 ];
                 display = {
                   interface = "tui";
