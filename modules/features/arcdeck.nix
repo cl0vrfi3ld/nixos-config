@@ -42,6 +42,7 @@
                 "spectrum"
                 "life"
               ];
+              notifications.animation = "pawprints";
               players = {
                 ignore = [ "kdeconnect" ];
                 pause_timeout = 120; # seconds
