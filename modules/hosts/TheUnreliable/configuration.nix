@@ -15,7 +15,7 @@
     {
       # Configure core feature settings
       features.core = {
-        trustedUsers = [ "coucoucl0vr" ];
+        # trustedUsers = [ "coucoucl0vr" ];
         unfreePackages = [
           "castlabs-electron"
           "antigravity"
