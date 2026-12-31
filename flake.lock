@@ -12,11 +12,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798604647,
-        "narHash": "sha256-pmTyr0h9LFmxVpC157UDmuqdcszQNdaH6Ww8eLuURJs=",
+        "lastModified": 1798670950,
+        "narHash": "sha256-B5pnJRyUDMDv127t0Q1NnJC6JZz1W3o+GniRMi7oW/s=",
         "ref": "refs/heads/main",
-        "rev": "2afc847f7588f876966ab9f2877d96eca0b9bc0a",
-        "revCount": 36,
+        "rev": "a8ed9b6a61c9dd63f4b36a9340c8d0e27b9305db",
+        "revCount": 42,
         "type": "git",
         "url": "https://git.cl0vr.co/cl0vr/arcdeck"
       },
