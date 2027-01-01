@@ -140,6 +140,27 @@
         ACTION=="add", SUBSYSTEM=="nvme", ATTR{power/control}="auto"
       '';
 
+      # The fingerprint reader drops off USB during hibernation and reconnects just
+      # after resume. Noctalia's lock screen looks for it once and gives up, so hold
+      # the session until it is back. systemd-sleep runs this before thawing it.
+      environment.etc."systemd/system-sleep/wait-for-fingerprint-reader".source =
+        pkgs.writeShellScript "wait-for-fingerprint-reader" ''
+          [ "$1" = post ] && [ "$SYSTEMD_SLEEP_ACTION" = hibernate ] || exit 0
+
+          sleep=${lib.getExe' pkgs.coreutils "sleep"}
+          # Let the old device finish disconnecting, then wait up to 5s for the new one
+          $sleep 0.5
+          for _ in {1..50}; do
+            for id in /sys/bus/usb/devices/*/idVendor; do
+              if [ "$(< "$id")" = 27c6 ]; then
+                ${lib.getExe' config.systemd.package "udevadm"} settle --timeout=2
+                exit 0
+              fi
+            done 2>/dev/null
+            $sleep 0.1
+          done
+        '';
+
       # Filesystem and tmp optimisations
       services.fstrim.enable = true;
       boot.tmp.useTmpfs = true;
