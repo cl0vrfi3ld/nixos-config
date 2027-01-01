@@ -18,6 +18,19 @@
           pkgs.bitwarden-desktop
         ];
 
+        # Bitwarden's own "start automatically on login" setting writes the store
+        # path of the running version to ~/.config/autostart/bitwarden.desktop on
+        # every launch, so an old version keeps starting itself after updates.
+        # Keep that setting off: its file has this name and would override this one.
+        environment.etc."xdg/autostart/bitwarden.desktop".text = ''
+          [Desktop Entry]
+          Type=Application
+          Name=Bitwarden
+          Exec=${lib.getExe pkgs.bitwarden-desktop} --autostart
+          StartupNotify=false
+          Terminal=false
+        '';
+
         # Bitwarden keeps its vault key in memfd_secret memory by default, and the
         # kernel disables hibernation while any process holds some. mlock avoids
         # that, but lets the key reach the hibernation image (swap is on LUKS).
