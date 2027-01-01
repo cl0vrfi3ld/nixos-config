@@ -15,7 +15,8 @@ binds {
     // ── Session & Power ──────────────────────────────────────────────
     Super+X hotkey-overlay-title="Power Menu: Toggle" { spawn "@noctalia@" "msg" "panel-toggle" "session"; }
     Mod+Alt+L hotkey-overlay-title="Lock Screen" { spawn "@noctalia@" "msg" "session" "lock"; }
-    XF86PowerOff allow-when-locked=true { spawn "@noctalia@" "msg" "session" "lock-and-suspend"; }
+    // Suspend, then hibernate after HibernateDelaySec. Noctalia locks before sleep.
+    XF86PowerOff allow-when-locked=true { spawn "systemctl" "sleep"; }
     Mod+Shift+P { power-off-monitors; }
     Mod+Shift+E { quit; }
 

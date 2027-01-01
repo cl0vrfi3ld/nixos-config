@@ -168,7 +168,10 @@
       };
       suspend = {
         timeout = 1800;
-        action = "suspend";
+        # The built-in suspend action never hibernates. `systemctl sleep` is
+        # suspend-then-hibernate, or plain suspend if hibernation is unavailable.
+        action = "command";
+        command = "systemctl sleep";
         enabled = true;
       };
     };
