@@ -167,6 +167,14 @@
                 env.OPENAPI_MCP_HEADERS = ''{"Authorization":"Bearer ''${ANYTYPE_API_KEY}","Anytype-Version":"2025-11-08"}'';
               };
             };
+          # If a gateway is already running outside this unit, each start exits 75 and
+          # systemd retries every 5s for good. Back off to 5 minutes instead.
+          systemd.user.services.hermes-agent = lib.mkIf cfg.hermes-agent.enable {
+            Service = {
+              RestartSteps = 5;
+              RestartMaxDelaySec = 300;
+            };
+          };
           programs.hermes-agent = {
             enable = cfg.hermes-agent.enable;
             desktop.enable = cfg.hermes-agent.desktop.enable;
