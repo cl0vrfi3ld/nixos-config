@@ -85,6 +85,9 @@
         beatsaber-modding.enable = true;
       };
 
+      # Unity for VRChat avatars, on the RX 7700S
+      features.vrchat-avatars.gpu = "1002:7480";
+
       # SSH host configurations
       features.ssh.hosts = {
         "clovergit" = {

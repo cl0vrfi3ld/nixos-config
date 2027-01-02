@@ -124,6 +124,7 @@ modules/
     ├── user-apps.nix         # User desktop software (Vesktop, Obsidian, Openwork, Claude Desktop, etc.)
     ├── users.nix             # User accounts & Home Manager stateVersion injection
     ├── virtualisation.nix    # Podman container runtime & registries
+    ├── vrchat-avatars.nix    # Unity Hub, ALCOM (run in Unity's FHS env), vrc-get & Blender
     └── xdg-mime.nix          # Default XDG MIME file/protocol associations
 ```
 

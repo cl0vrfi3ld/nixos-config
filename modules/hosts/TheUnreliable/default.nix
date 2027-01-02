@@ -40,6 +40,7 @@
         self.nixosModules.syncthing
         self.nixosModules.browser
         self.nixosModules.user-apps
+        self.nixosModules.vrchat-avatars
         self.nixosModules.ai
         self.nixosModules.xdg-mime
         # --- noctalia setup ---
